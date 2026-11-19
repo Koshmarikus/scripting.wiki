@@ -1,22 +1,61 @@
-# Системная архитектура и Модели
+## Визуальные модели (Mermaid)
 
-## Концептуальная модель данных (Основные сущности)
-- **CUSTOMER:** Клиент (ФИО, телефон, email, бонусы)
-- **PRODUCT:** Товар (книга, ISBN, цена)
-- **ORDER:** Заказ (дата, сумма, статус, тип доставки)
-- **ORDER_ITEM:** Позиция заказа
-- **STORE:** Магазин (адрес, город)
-- **INVENTORY:** Запасы товара в магазине
-- **SUPPLIER:** Поставщик
+### ER-диаграмма концептуальной модели данных
 
-## Потоки данных (DFD Уровень 1)
-1. **Обработка заказа:** Прием корзины -> Проверка остатков (D1) -> Создание заказа (D2).
-2. **Оплата и чек:** Расчет суммы -> Транзакция -> Чек клиенту.
-3. **Управление запасами:** Инвентаризация -> Обновление остатков.
-4. **Закупки:** Прайс-лист поставщика -> Новые товары -> Заказ поставщику.
+```mermaid
+erDiagram
+    CUSTOMER ||--o{ ORDER : "оформляет"
+    ORDER ||--|{ ORDER_ITEM : "содержит"
+    PRODUCT ||--o{ ORDER_ITEM : "входит в"
+    STORE ||--o{ INVENTORY : "хранит"
+    PRODUCT ||--o{ INVENTORY : "учитывается в"
+    SUPPLIER ||--o{ PRODUCT : "поставляет"
 
-## Интеграции (API)
-- Шина данных 1С:Предприятие
-- Модуль лояльности кассового ПО
-- Шлюзы СДЭК / DPD
-- Эквайринг СБП
+    CUSTOMER {
+        uuid id PK
+        string full_name
+        string phone
+        string email
+        int bonus_balance
+    }
+    ORDER {
+        uuid id PK
+        uuid customer_id FK
+        datetime created_at
+        decimal total_amount
+        string status
+        string delivery_type
+    }
+    PRODUCT {
+        uuid id PK
+        string isbn
+        string title
+        decimal price
+    }
+    INVENTORY {
+        uuid store_id FK
+        uuid product_id FK
+        int quantity
+    }
+```
+
+### Sequence-диаграмма: Оформление заказа и резервирование
+
+```mermaid
+sequenceDiagram
+    actor Client as Клиент
+    participant Front as Витрина (React)
+    participant Core as Ядро ОАСУЗ
+    participant WMS as Складская WMS (Kafka)
+    participant Pay as Эквайринг / СБП
+
+    Client->>Front: Нажимает «Оформить заказ»
+    Front->>Core: POST /api/v1/orders (корзина, бонусы)
+    Core->>WMS: Проверка и резерв остатков
+    WMS-->>Core: Подтверждение резерва (OK)
+    Core->>Pay: Инициализация платежа
+    Pay-->>Client: Ссылка / QR на оплату
+    Client->>Pay: Оплачивает заказ
+    Pay-->>Core: Webhook: Оплата прошла
+    Core-->>Client: Уведомление со статусом заказа
+```
