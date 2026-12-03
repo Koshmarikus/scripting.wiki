@@ -15,3 +15,4 @@
 **Управление и Справочники**
 * [Логи изменений и ADR](Changelog-and-ADR)
 * [Сравнение Wiki-инструментов](Knowledge-Base-Comparison)
+* [Пользовательские истории (User Stories)](User-Stories)
