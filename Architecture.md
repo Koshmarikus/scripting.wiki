@@ -342,5 +342,11 @@ sequenceDiagram
     Pay-->>Core: Webhook: Оплата прошла (status: PAID)
     Core-->>Client: Уведомление «Заказ оформлен»
 ```
+### Экспорт таблиц БД (Excel)
+* [Клиенты (Customers.xlsx)](tables/Customers.xlsx)
+* [Книги (Products.xlsx)](tables/Products.xlsx)
+* [Заказы (Orders.xlsx)](tables/Orders.xlsx)
+* [Состав заказа (Order_Items.xlsx)](tables/Order_Items.xlsx)
+* [Возвраты (Returns.xlsx)](tables/Returns.xlsx)
 
 

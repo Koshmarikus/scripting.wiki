@@ -24,6 +24,8 @@
 - [[Testing-and-Quality | Тестирование и качество]]
 - [[Changelog-and-ADR | Логи изменений и ADR]]
 - [[Knowledge-Base-Comparison | Сравнение Wiki-инструментов]]
+- [[Change-Management | Управление изменениями и риски]]
+
 
 ## 🛠 Технологический стек
 - **СУБД:** PostgreSQL (в кластере Patroni) — ADR-001.
