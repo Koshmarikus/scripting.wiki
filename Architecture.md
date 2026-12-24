@@ -255,6 +255,69 @@ flowchart LR
   "refund_amount": 819.00
 }
 ```
+### 4.4. Примеры ответов API, статус-коды и формат ошибок
+
+Взаимодействие по REST API использует заголовки `Content-Type: application/json` и `Authorization: Bearer <token>`.
+
+**Успешное создание заказа (`201 Created`)** — ответ на `POST /api/v1/orders`:
+```json
+{
+  "order_id": "ord-10482",
+  "status": "created",
+  "total_amount": 819.00,
+  "created_at": "2026-12-24T14:30:05Z",
+  "links": {
+    "self": "/api/v1/orders/ord-10482",
+    "payment": "https://chitai-gorod.ru"
+  }
+}
+```
+
+**Получение списка книг (`GET /api/v1/products?category=new`) — ответ `200 OK`:**
+```json
+{
+  "items": [
+    {
+      "product_id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "title": "Оно",
+      "author": "Стивен Кинг",
+      "price": 450.00,
+      "in_stock": true
+    }
+  ],
+  "total": 1
+}
+```
+
+**Единый формат ошибки (например, `409 Conflict` при нехватке остатков или `400 Bad Request`):**
+```json
+{
+  "error": {
+    "code": "OUT_OF_STOCK",
+    "message": "Недостаточно экземпляров книги на выбранном складе",
+    "field": "items[0].quantity"
+  }
+}
+```
+
+| HTTP-код | Значение в системе АС ЧГ-ОАСУЗ |
+| :--- | :--- |
+| **200 OK** | Успешное получение каталога, корзины или статуса заказа (`GET`) |
+| **201 Created** | Заказ или заявка на возврат успешно созданы (`POST`) |
+| **400 Bad Request** | Ошибка валидации данных (неверный формат телефона, отрицательное списание бонусов) |
+| **401 / 403** | Клиент не авторизован или пытается получить доступ к чужому заказу (RBAC) |
+| **404 Not Found** | Книга или заказ с указанным ID не найдены |
+| **409 Conflict** | Конфликт остатков (товар закончился при оформлении) или дубликат возврата |
+
+### 4.5. Связь логической модели БД и JSON-структур (Маппинг)
+
+| Сущность БД | Поле в БД | Ресурс REST API | Ключ в JSON |
+| :--- | :--- | :--- | :--- |
+| `CUSTOMER` | `id`, `bonus_balance` | `/api/v1/customers/{id}` | `customer_id`, `bonuses_spent` |
+| `PRODUCT` | `id`, `title`, `price` | `/api/v1/products` | `product_id`, `title`, `price` |
+| `ORDER` | `id`, `delivery_method`, `status` | `/api/v1/orders` | `order_id`, `delivery.method`, `status` |
+| `ORDER_ITEM` | `order_id`, `product_id`, `quantity` | Вложенный массив в `/api/v1/orders` | `items[].product_id`, `items[].quantity` |
+| `RETURN_REQUEST` | `order_id`, `reason`, `status` | `/api/v1/returns` | `order_id`, `reason`, `status` |
 
 ---
 
